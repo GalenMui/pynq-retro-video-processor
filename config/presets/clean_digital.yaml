@@ -1,0 +1,7 @@
+name: clean_digital
+description: Bit-exact RGB sidecar selected; every effect disabled.
+effects:
+  global: {enable: true, bypass: true}
+  fir: {enable: false, luma_side: 0, luma_center: 256, chroma_side: 0, chroma_center: 256}
+  chroma_delay: {enable: false, pixels: 0}
+  color: {enable: false, luma_offset: 0, saturation_q1_7: 128}

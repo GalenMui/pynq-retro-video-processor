@@ -1,0 +1,11 @@
+name: vhs_fansub_preview
+description: Uses only Milestone 1 blocks; temporal tracking, dropouts, head switching, and ghosting are not implemented.
+limitations:
+  - Tracking bands are planned.
+  - Dropouts and head-switching disruption are planned.
+  - Temporal ghosting requires later architecture work.
+effects:
+  global: {enable: true, bypass: false}
+  fir: {enable: true, luma_side: 40, luma_center: 176, chroma_side: 80, chroma_center: 96}
+  chroma_delay: {enable: true, pixels: 2}
+  color: {enable: true, luma_offset: 6, saturation_q1_7: 104}

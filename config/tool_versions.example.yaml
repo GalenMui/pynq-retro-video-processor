@@ -1,0 +1,16 @@
+# Versions observed during the 2026-07-16 host audit. Compatible newer patch
+# releases are expected; the integrated PYNQ overlay will need its own pinned set.
+python: ">=3.10"
+numpy: ">=1.23"
+pillow: ">=9"
+pyyaml: ">=6"
+pytest: ">=7"
+cocotb: ">=1.8"
+verilator: ">=5.0"
+iverilog: ">=11"
+make: ">=4.0"
+gcc: ">=11"
+vivado_ooc: "2025.2"
+vivado_integrated_overlay: "TBD after selecting a matching official PYNQ release"
+pynq_runtime: "TBD on target board"
+arm_cross_compiler: "optional; native host tests use GCC"

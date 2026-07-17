@@ -1,0 +1,10 @@
+name: clean_pvm
+description: Milestone 1 approximation using a crisp signal path; scanlines and aperture grille remain planned.
+limitations:
+  - Fine scanlines are deferred to Milestone 2.
+  - Aperture-grille mask and bloom are deferred to Milestone 3.
+effects:
+  global: {enable: true, bypass: false}
+  fir: {enable: true, luma_side: -12, luma_center: 280, chroma_side: 16, chroma_center: 224}
+  chroma_delay: {enable: false, pixels: 0}
+  color: {enable: true, luma_offset: -2, saturation_q1_7: 136}

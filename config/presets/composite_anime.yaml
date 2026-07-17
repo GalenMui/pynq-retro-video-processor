@@ -1,0 +1,7 @@
+name: composite_anime
+description: Mild causal luma softness, stronger chroma softness, one-pixel chroma lag, and restrained saturation.
+effects:
+  global: {enable: true, bypass: false}
+  fir: {enable: true, luma_side: 24, luma_center: 208, chroma_side: 64, chroma_center: 128}
+  chroma_delay: {enable: true, pixels: 1}
+  color: {enable: true, luma_offset: 0, saturation_q1_7: 120}

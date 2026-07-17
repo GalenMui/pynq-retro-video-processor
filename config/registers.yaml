@@ -1,0 +1,90 @@
+schema_version: 1
+core:
+  name: retro_video_axis
+  id: 0x52565431
+  semantic_version: 0.1.0
+  data_width: 32
+  address_width: 12
+  reset_policy: exact RGB bypass
+
+capabilities:
+  - {name: rgb_ycbcr, bit: 0, description: Fixed-point RGB and luma/chroma conversion}
+  - {name: horizontal_fir, bit: 1, description: Independent three-tap luma and chroma FIRs}
+  - {name: chroma_delay, bit: 2, description: Signed conceptual chroma displacement from -2 to +2 pixels}
+  - {name: color_controls, bit: 3, description: Luma offset and Q1.7 saturation control}
+  - {name: frame_commit, bit: 4, description: Shadow registers committed at an input frame boundary}
+  - {name: soft_reset, bit: 5, description: Software command restores safe defaults and clears pipeline status}
+
+regions:
+  - {name: global_status, base: 0x000, size: 0x100, state: implemented}
+  - {name: composite_filters, base: 0x100, size: 0x100, state: implemented}
+  - {name: color_controls, base: 0x200, size: 0x100, state: implemented}
+  - {name: framing_overscan, base: 0x300, size: 0x100, state: reserved}
+  - {name: ringing, base: 0x400, size: 0x100, state: reserved}
+  - {name: noise, base: 0x500, size: 0x100, state: reserved}
+  - {name: scanlines, base: 0x600, size: 0x100, state: reserved}
+  - {name: osd, base: 0x700, size: 0x100, state: reserved}
+  - {name: future_bloom_convergence_mask, base: 0x800, size: 0x100, state: reserved}
+  - {name: future_vhs, base: 0x900, size: 0x100, state: reserved}
+
+registers:
+  - {name: CORE_ID, offset: 0x000, access: ro, reset: 0x52565431, description: ASCII-like RVT1 core identifier}
+  - {name: VERSION, offset: 0x004, access: ro, reset: 0x00010000, description: "Semantic version packed as major[31:24] minor[23:16] patch[15:0]"}
+  - {name: CAPABILITIES, offset: 0x008, access: ro, reset: 0x0000003f, description: Implemented capability bitmap}
+  - name: GLOBAL_CONTROL
+    offset: 0x00c
+    access: rw_shadow
+    reset: 0x00000003
+    description: Global shadow controls; exact bypass is the reset-safe default
+    fields:
+      - {name: ENABLE, lsb: 0, width: 1, description: Enable processing selection}
+      - {name: BYPASS, lsb: 1, width: 1, description: Select the bit-exact original RGB sidecar}
+  - name: MODULE_ENABLE
+    offset: 0x010
+    access: rw_shadow
+    reset: 0x00000000
+    description: Per-stage shadow enables
+    fields:
+      - {name: COLOR, lsb: 0, width: 1, description: Luma offset and saturation}
+      - {name: FIR, lsb: 1, width: 1, description: Luma and chroma horizontal FIRs}
+      - {name: CHROMA_DELAY, lsb: 2, width: 1, description: Common-delay chroma displacement stage}
+  - name: COMMIT
+    offset: 0x014
+    access: wo
+    reset: 0x00000000
+    description: Write bit zero to request activation at the next input SOF
+    fields:
+      - {name: REQUEST, lsb: 0, width: 1, description: Queue one frame-boundary commit}
+  - {name: PENDING_VERSION, offset: 0x018, access: rw_shadow, reset: 0x00000000, description: Software-selected version attached to the shadow bank}
+  - {name: ACTIVE_VERSION, offset: 0x01c, access: ro, reset: 0x00000000, description: Version most recently activated at SOF}
+  - {name: INPUT_WIDTH, offset: 0x020, access: ro, reset: 1280, description: Expected active pixels per line}
+  - {name: INPUT_HEIGHT, offset: 0x024, access: ro, reset: 720, description: Expected active lines per frame}
+  - {name: FRAME_COUNT, offset: 0x028, access: ro, reset: 0, description: Accepted input SOF transfers}
+  - {name: LINE_COUNT, offset: 0x02c, access: ro, reset: 0, description: Accepted input EOL transfers}
+  - {name: PIXEL_COUNT, offset: 0x030, access: ro, reset: 0, description: Accepted input pixels}
+  - {name: PROTOCOL_ERRORS, offset: 0x034, access: ro, reset: 0, description: Geometry or SOF/EOL consistency errors}
+  - {name: SATURATION_COUNT, offset: 0x038, access: ro, reset: 0, description: Output pixels for which any processed RGB channel clipped}
+  - name: VIDEO_STATUS
+    offset: 0x03c
+    access: ro
+    reset: 0x00000000
+    description: Live video and configuration state
+    fields:
+      - {name: LOCKED, lsb: 0, width: 1, description: External frontend reports video lock}
+      - {name: COMMIT_PENDING, lsb: 1, width: 1, description: A shadow commit is queued}
+      - {name: PIPELINE_BUSY, lsb: 2, width: 1, description: One or more elastic stages holds a pixel}
+  - {name: COMMIT_COUNT, offset: 0x040, access: ro, reset: 0, description: Successfully activated shadow banks}
+  - name: SOFT_RESET
+    offset: 0x044
+    access: wo
+    reset: 0x00000000
+    description: Write bit zero to restore bypass-safe controls and clear datapath/status state
+    fields:
+      - {name: REQUEST, lsb: 0, width: 1, description: Issue a one-cycle synchronous core reset}
+  - {name: LUMA_FIR_SIDE, offset: 0x100, access: rw_shadow, reset: 0, signed: true, width: 10, description: Symmetric side coefficient in Q2.8}
+  - {name: LUMA_FIR_CENTER, offset: 0x104, access: rw_shadow, reset: 256, signed: true, width: 10, description: Center coefficient in Q2.8}
+  - {name: CHROMA_FIR_SIDE, offset: 0x108, access: rw_shadow, reset: 0, signed: true, width: 10, description: Shared Cb and Cr side coefficient in Q2.8}
+  - {name: CHROMA_FIR_CENTER, offset: 0x10c, access: rw_shadow, reset: 256, signed: true, width: 10, description: Shared Cb and Cr center coefficient in Q2.8}
+  - {name: CHROMA_DELAY, offset: 0x110, access: rw_shadow, reset: 0, signed: true, width: 3, minimum: -2, maximum: 2, description: Signed chroma displacement relative to a two-pixel common causal delay}
+  - {name: LUMA_OFFSET, offset: 0x200, access: rw_shadow, reset: 0, signed: true, width: 9, minimum: -128, maximum: 127, description: Signed code-value offset applied to luma}
+  - {name: SATURATION_Q1_7, offset: 0x204, access: rw_shadow, reset: 128, width: 8, minimum: 0, maximum: 255, description: Chroma scale where 128 is unity}

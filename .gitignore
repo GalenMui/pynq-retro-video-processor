@@ -1,0 +1,78 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+.coverage
+htmlcov/
+
+# Editors and OS
+.DS_Store
+Thumbs.db
+*~
+*.swp
+.idea/
+.vscode/
+
+# Simulation
+sim_build/
+tb/**/sim_build/
+tb/**/results.xml
+*.vcd
+*.fst
+*.wdb
+*.jou
+*.log
+*.pb
+*.str
+transcript
+core
+core.*
+
+# Native builds
+build/
+sw/build/
+*.o
+*.a
+*.so
+*.d
+
+# Vivado/Vitis generated state
+*.xpr
+*.xsa
+*.bit
+*.bin
+*.hwh
+*.ltx
+*.cache/
+*.gen/
+*.hw/
+*.ip_user_files/
+*.runs/
+*.sim/
+*.srcs/
+.Xil/
+vivado/**/.Xil/
+vivado/**/project_*/
+vivado/**/ip_user_files/
+
+# Generated reports, captures, and examples
+results/*
+!results/README.md
+tb/vectors/generated/
+python/notebooks/.ipynb_checkpoints/
+*.npy
+*.npz
+*.mp4
+*.mkv
+*.avi
+*.mov
+
+# Board/runtime copies
+deploy/
+*.dtbo
+*.dtsi.tmp

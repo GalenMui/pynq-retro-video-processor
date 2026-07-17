@@ -1,0 +1,53 @@
+[build-system]
+requires = ["setuptools>=65"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pynq-retro-video-processor"
+version = "0.1.0"
+description = "Reference models and controls for a PYNQ-Z2 streaming retro-video processor"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+dependencies = [
+  "numpy>=1.23",
+  "Pillow>=9",
+  "PyYAML>=6",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=7",
+  "ruff>=0.4",
+  "mypy>=1.8",
+  "cocotb>=1.8",
+]
+
+[project.scripts]
+retro-video-model = "retro_video.cli:main"
+retro-video-control = "retro_video.control.cli:main"
+
+[tool.setuptools]
+package-dir = {"" = "python"}
+
+[tool.setuptools.packages.find]
+where = ["python"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests/python"]
+addopts = "-ra --strict-markers"
+
+[tool.ruff]
+target-version = "py310"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+
+[tool.mypy]
+python_version = "3.10"
+warn_unused_configs = true
+warn_return_any = true
+disallow_untyped_defs = true
+packages = ["retro_video"]
+mypy_path = "python"
